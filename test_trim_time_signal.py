@@ -3,7 +3,14 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from trim_time_signal import detect_cut, detect_prefix_cut, find_reference_offset, np
+from trim_time_signal import (
+    PREFIX_REFERENCE_SECONDS,
+    PREFIX_SEARCH_SECONDS,
+    detect_cut,
+    detect_prefix_cut,
+    find_reference_offset,
+    np,
+)
 
 
 class SignalTests(unittest.TestCase):
@@ -61,6 +68,20 @@ class PrefixTests(unittest.TestCase):
     @patch('trim_time_signal.find_reference_offset', return_value=(4000, 0.56))
     def test_rejects_weaker_intro_match_after_recording_start(self, *_):
         self.assertIsNone(detect_prefix_cut('ffmpeg', Path('sample.m4a')))
+
+    @patch('trim_time_signal.Path.exists', return_value=True)
+    @patch('trim_time_signal.decode_audio', side_effect=[np.ones(10), np.ones(20)])
+    @patch('trim_time_signal.find_reference_offset', return_value=(4000, 0.86))
+    def test_uses_15s_musical_intro_window(self, _, mock_decode, __):
+        self.assertEqual(detect_prefix_cut('ffmpeg', Path('sample.m4a')), 2.0)
+        self.assertEqual(
+            mock_decode.call_args_list[0].kwargs.get('duration'),
+            PREFIX_REFERENCE_SECONDS,
+        )
+        self.assertEqual(
+            mock_decode.call_args_list[1].kwargs.get('duration'),
+            PREFIX_SEARCH_SECONDS,
+        )
 
 
 if __name__ == '__main__':

@@ -12,6 +12,7 @@ import numpy as np
 
 
 INTRO_REFERENCE = Path('audio-reference/people-in-history-intro.m4a')
+PREFIX_REFERENCE_SECONDS = 15
 PREFIX_SEARCH_SECONDS = 600
 PREFIX_SAMPLE_RATE = 2000
 MIN_PREFIX_CORRELATION = 0.70
@@ -81,7 +82,7 @@ def detect_prefix_cut(
 ) -> float | None:
     if not reference_path.exists():
         raise FileNotFoundError(f'Missing programme intro reference: {reference_path}')
-    reference = decode_audio(ffmpeg, reference_path, duration=30)
+    reference = decode_audio(ffmpeg, reference_path, duration=PREFIX_REFERENCE_SECONDS)
     search = decode_audio(ffmpeg, path, duration=PREFIX_SEARCH_SECONDS)
     offset, score = find_reference_offset(search, reference)
     offset_seconds = offset / PREFIX_SAMPLE_RATE
