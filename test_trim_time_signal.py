@@ -1,4 +1,6 @@
+import os
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -10,6 +12,7 @@ from trim_time_signal import (
     detect_prefix_cut,
     find_reference_offset,
     np,
+    trim_audio,
 )
 
 
@@ -82,6 +85,52 @@ class PrefixTests(unittest.TestCase):
             mock_decode.call_args_list[1].kwargs.get('duration'),
             PREFIX_SEARCH_SECONDS,
         )
+
+
+class TrimAudioTests(unittest.TestCase):
+    def test_keeps_start_when_intro_not_detected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old_cwd = Path.cwd()
+            os.chdir(tmp)
+            try:
+                audio_path = Path('sample.m4a')
+                audio_path.write_bytes(b'original-audio-bytes')
+
+                def fake_ffmpeg(cmd, check=True):
+                    Path(cmd[-1]).write_bytes(b'trimmed-audio-bytes')
+                    return subprocess.CompletedProcess(cmd, 0)
+
+                with (
+                    patch('trim_time_signal.detect_prefix_cut', return_value=None),
+                    patch('trim_time_signal.detect_tail_cut', return_value=1500.0),
+                    patch('trim_time_signal.subprocess.run', side_effect=fake_ffmpeg) as mock_run,
+                ):
+                    cuts = trim_audio('ffmpeg', audio_path)
+
+                self.assertEqual(cuts, (0.0, 1500.0))
+                cmd = mock_run.call_args.args[0]
+                self.assertEqual(cmd[cmd.index('-ss') + 1], '0.000')
+                self.assertEqual(cmd[cmd.index('-t') + 1], '1500.000')
+                self.assertEqual(Path('.tools/audio-originals/sample.m4a').read_bytes(), b'original-audio-bytes')
+                self.assertEqual(audio_path.read_bytes(), b'trimmed-audio-bytes')
+            finally:
+                os.chdir(old_cwd)
+
+    def test_raises_when_tail_not_detected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old_cwd = Path.cwd()
+            os.chdir(tmp)
+            try:
+                audio_path = Path('sample.m4a')
+                audio_path.write_bytes(b'original-audio-bytes')
+                with (
+                    patch('trim_time_signal.detect_prefix_cut', return_value=None),
+                    patch('trim_time_signal.detect_tail_cut', return_value=None),
+                ):
+                    with self.assertRaisesRegex(ValueError, 'Closing time signal'):
+                        trim_audio('ffmpeg', audio_path)
+            finally:
+                os.chdir(old_cwd)
 
 
 if __name__ == '__main__':

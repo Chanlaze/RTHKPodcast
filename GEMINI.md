@@ -11,7 +11,7 @@ Read ANTIGRAVITY_HANDOVER.md before running the daily workflow. Use the existing
 - GitHub Chanlaze/RTHKPodcast, branch master: scripts, metadata, artwork and XML only. Do not upload new audio there.
 - GitLab chanlaze-group/Chanlaze-project, branch main: edited audio. Use publish_gitlab_audio.py; verify uploads before publishing XML.
 - Untouched downloads stay in .tools/audio-originals as local backups only. Keep both original and edited copies.
-- Trim before the approved intro and from the confirmed closing six-tone signal onward. Preserve the intro when audio already starts there. Never guess uncertain boundaries or publish a partially edited recording.
+- Trim before the approved intro and from the confirmed closing six-tone signal onward. Keep the start (0.0s) and trim only the confirmed tail when the audio already starts at the intro or no intro is detected, and continue uploading/publishing. Never guess an unconfirmed closing signal.
 - Filenames retain the date followed by the complete title. Keep existing GUIDs and subscription URL stable.
 - Missing or generic notes alone are not a blocker when title, date, regular programme topic, audio and both boundaries are verified. Do not invent notes.
 - Preserve unrelated changes and historical audio links. Do not bulk-stage audio, remove backups or rewrite Git history.

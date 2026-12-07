@@ -137,7 +137,8 @@ def trim_audio(
     prefix_cut = detect_prefix_cut(ffmpeg, path)
     tail_cut = detect_tail_cut(ffmpeg, path)
     if prefix_cut is None:
-        raise ValueError(f'Programme intro was not detected: {path}')
+        prefix_cut = 0.0
+        print(f'Programme intro was not detected; keeping start: {path}', flush=True)
     if tail_cut is None:
         raise ValueError(f'Closing time signal was not detected: {path}')
     if tail_cut - prefix_cut < 600:

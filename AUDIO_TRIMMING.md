@@ -8,9 +8,11 @@ beginning is preserved. The final seven minutes are also scanned for six approxi
 tones, each 0.12-0.30 seconds long and spaced one second apart. Everything from
 the confirmed closing signal onward is removed.
 
-Both boundaries must be detected before an edited episode is published. The
-edit uses AAC stream copy, so packet boundaries limit precision to approximately
-one audio packet and the audio is not re-encoded.
+The closing six-tone signal must be detected before an edited episode is published.
+If no programme intro is detected, the start (`0.0s`) is preserved and only the
+tail is trimmed so publishing can continue. The edit uses AAC stream copy, so
+packet boundaries limit precision to approximately one audio packet and the
+audio is not re-encoded.
 
 Unmatched files are preserved for manual review. Every untouched recording is
 backed up in `.tools/audio-originals/`, which is ignored by Git. Podcast feeds
